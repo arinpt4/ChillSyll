@@ -160,14 +160,11 @@ export default function StudyGuide({ courseTitle, topicGuides, studyGuide, bookm
             }}>
               {courseTitle}
             </h1>
-            <p style={{
-              margin: '8px 0 0 0',
-              color: 'var(--muted)',
-              fontSize: '0.875rem',
-            }}>
-              {topicGuides.length} topic{topicGuides.length !== 1 ? 's' : ''}
-              {studyGuide?.instructor ? ` \u00B7 ${studyGuide.instructor}` : ''}
-            </p>
+            {studyGuide?.instructor && (
+              <p style={{ margin: '8px 0 0 0', color: 'var(--muted)', fontSize: '0.875rem' }}>
+                {studyGuide.instructor}
+              </p>
+            )}
           </div>
         </div>
       )}

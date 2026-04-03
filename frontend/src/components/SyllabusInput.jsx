@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { Upload, FileText, Sparkles, ArrowRight, Loader2, Plus, X, Clock, Zap, BookOpen } from 'lucide-react'
 
-export default function SyllabusInput({ onParsed, parsedSyllabus, onGenerate, depth, onDepthChange, onReset, onFadeStart }) {
+export default function SyllabusInput({ onParsed, parsedSyllabus, onGenerate, depth, onDepthChange, onReset, onSubmit }) {
   const [text, setText] = useState('')
   const [isParsing, setIsParsing] = useState(false)
   const [isGenerating, setIsGenerating] = useState(false)
@@ -36,55 +36,15 @@ export default function SyllabusInput({ onParsed, parsedSyllabus, onGenerate, de
     )
   }
 
-  const parseText = async () => {
+  const parseText = () => {
     if (!text.trim()) return
-    onFadeStart?.()
-    setIsParsing(true)
-    setParseError(null)
-    try {
-      const res = await fetch('/api/parse', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text }),
-      })
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
-        throw new Error(err.detail || `Parse failed (${res.status})`)
-      }
-      const data = await res.json()
-      onParsed(data)
-      // Go straight to generating — no edit step
-      if (data.topics && data.topics.length > 0) {
-        onGenerate(data)
-      }
-    } catch (err) {
-      setParseError(err.message)
-      setIsParsing(false)
-    }
+    // Immediately hand off — App.jsx will show loading screen and handle the API call
+    onSubmit?.({ type: 'text', text })
   }
 
-  const parseFile = async (file) => {
-    onFadeStart?.()
-    setIsParsing(true)
-    setParseError(null)
-    try {
-      const formData = new FormData()
-      formData.append('file', file)
-      const res = await fetch('/api/parse', { method: 'POST', body: formData })
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
-        throw new Error(err.detail || `Parse failed (${res.status})`)
-      }
-      const data = await res.json()
-      onParsed(data)
-      if (data.topics && data.topics.length > 0) {
-        onGenerate(data)
-      }
-    } catch (err) {
-      setParseError(err.message)
-    } finally {
-      setIsParsing(false)
-    }
+  const parseFile = (file) => {
+    // Immediately hand off
+    onSubmit?.({ type: 'file', file })
   }
 
   const handleFileChange = (e) => {

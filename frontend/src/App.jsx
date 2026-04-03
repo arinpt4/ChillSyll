@@ -39,22 +39,25 @@ const TABS = [
 ]
 
 export default function App() {
-  const [phase, setPhase] = useState('input') // 'input' | 'loading' | 'done'
+  // view: 'landing' | 'loading' | 'dashboard'
+  const [view, setView] = useState('landing')
   const [parsedSyllabus, setParsedSyllabus] = useState(null)
   const [topicGuides, setTopicGuides] = useState([])
   const [studyGuide, setStudyGuide] = useState(null)
   const [agentEvents, setAgentEvents] = useState([])
   const [error, setError] = useState(null)
   const [depth, setDepth] = useState('steady')
-  const [chatHistory, setChatHistory] = useState([])
   const [scrollProgress, setScrollProgress] = useState(0)
   const [activeTab, setActiveTab] = useState('guide')
-  const [fadeOut, setFadeOut] = useState(false) // landing page fade-to-white
-  const [dashboardReady, setDashboardReady] = useState(false) // controls dashboard fade-in
 
   const [bookmarks, setBookmarks] = useState(new Set())
   const [completed, setCompleted] = useState(new Set())
   const [flowchartData, setFlowchartData] = useState(null)
+
+  // Crossfade opacity controls
+  const [landingOpacity, setLandingOpacity] = useState(1)
+  const [loadingOpacity, setLoadingOpacity] = useState(0)
+  const [dashboardOpacity, setDashboardOpacity] = useState(0)
 
   const toggleBookmark = useCallback((url) => {
     setBookmarks(prev => { const next = new Set(prev); next.has(url) ? next.delete(url) : next.add(url); return next })
@@ -66,7 +69,7 @@ export default function App() {
   const totalResources = useMemo(() => topicGuides.reduce((sum, tg) => sum + (tg.resources?.length || 0), 0), [topicGuides])
 
   useEffect(() => {
-    if (phase !== 'done') return
+    if (view !== 'dashboard') return
     const handleScroll = () => {
       const scrollTop = window.scrollY
       const docHeight = document.documentElement.scrollHeight - window.innerHeight
@@ -74,35 +77,55 @@ export default function App() {
     }
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
-  }, [phase])
+  }, [view])
 
   const handleParsed = useCallback((syllabus) => { setParsedSyllabus(syllabus) }, [])
 
   const handleReset = useCallback(() => {
-    setParsedSyllabus(null); setPhase('input'); setTopicGuides([]); setStudyGuide(null)
-    setAgentEvents([]); setError(null); setChatHistory([])
-    setBookmarks(new Set()); setCompleted(new Set()); setActiveTab('guide')
-    setFlowchartData(null); setFadeOut(false); setDashboardReady(false)
+    setParsedSyllabus(null); setTopicGuides([]); setStudyGuide(null)
+    setAgentEvents([]); setError(null); setActiveTab('guide')
+    setBookmarks(new Set()); setCompleted(new Set()); setFlowchartData(null)
+    setView('landing'); setLandingOpacity(1); setLoadingOpacity(0); setDashboardOpacity(0)
   }, [])
 
-  const handleFadeStart = useCallback(() => {
-    setFadeOut(true)
-  }, [])
-
-  const handleGenerate = useCallback(async (editedSyllabus) => {
-    // If fade hasn't started yet (e.g. called from edit view), start it now
-    if (!fadeOut) setFadeOut(true)
-
-    // Wait for fade animation to complete, then switch to loading screen
-    await new Promise(r => setTimeout(r, 600))
-    setPhase('loading')
+  // Called instantly on button click — shows loading, then parse + generate
+  const handleSubmit = useCallback(async (submission) => {
+    // INSTANTLY switch to loading screen
+    setView('loading')
+    setLandingOpacity(0)
+    setLoadingOpacity(1)
     setTopicGuides([]); setStudyGuide(null); setAgentEvents([]); setError(null)
 
     try {
+      // Step 1: Parse
+      let parseRes
+      if (submission.type === 'text') {
+        parseRes = await fetch('/api/parse', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: submission.text }),
+        })
+      } else {
+        const formData = new FormData()
+        formData.append('file', submission.file)
+        parseRes = await fetch('/api/parse', { method: 'POST', body: formData })
+      }
+      if (!parseRes.ok) {
+        const err = await parseRes.json().catch(() => ({}))
+        throw new Error(err.detail || `Parse failed (${parseRes.status})`)
+      }
+      const parsedData = await parseRes.json()
+      setParsedSyllabus(parsedData)
+
+      if (!parsedData.topics || parsedData.topics.length === 0) {
+        throw new Error('No topics found in the syllabus.')
+      }
+
+      // Step 2: Generate
       const response = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...editedSyllabus, depth }),
+        body: JSON.stringify({ ...parsedData, depth }),
       })
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}))
@@ -113,6 +136,7 @@ export default function App() {
       let buffer = ''
       let finalGuide = null
       const allTopicGuides = []
+      const syllabusOrder = (parsedData.topics || []).map(t => t.name)
 
       const processEvents = (text) => {
         buffer += text
@@ -145,162 +169,160 @@ export default function App() {
         processEvents(decoder.decode(value, { stream: true }))
       }
 
-      // All data loaded — set state then transition to dashboard
+      // Sort topics to match syllabus order
+      allTopicGuides.sort((a, b) => {
+        const ai = syllabusOrder.indexOf(a.topic?.name)
+        const bi = syllabusOrder.indexOf(b.topic?.name)
+        return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi)
+      })
+
       setTopicGuides(allTopicGuides)
       setStudyGuide(finalGuide)
-      setPhase('done')
-      // Small delay then fade dashboard in
-      setTimeout(() => setDashboardReady(true), 50)
+
+      // Step 2: Fade loading out, fade dashboard in
+      setLoadingOpacity(0)
+      setView('dashboard')
+      // Small delay for the loading fade-out to start, then fade dashboard in
+      setTimeout(() => setDashboardOpacity(1), 50)
 
     } catch (err) {
       setError(err.message)
-      setPhase('done')
-      setTimeout(() => setDashboardReady(true), 50)
+      setLoadingOpacity(0)
+      setView('dashboard')
+      setTimeout(() => setDashboardOpacity(1), 50)
     }
   }, [depth])
 
   const courseTitle = parsedSyllabus?.course_title || studyGuide?.course_title || 'Your Study Guide'
 
-  // ── Landing page ──
-  if (phase === 'input') {
-    return (
-      <div style={{ minHeight: '100dvh', position: 'relative', overflow: 'hidden', background: '#FFFFFF' }}>
-        {/* White overlay that fades in on top */}
+  return (
+    <div style={{ position: 'relative', minHeight: '100dvh', background: '#FFFFFF' }}>
+
+      {/* ── Layer 1: Landing page ── */}
+      {(view === 'landing' || view === 'loading') && (
         <div style={{
-          position: 'fixed', inset: 0, zIndex: 100, background: '#FFFFFF',
-          opacity: fadeOut ? 1 : 0,
-          pointerEvents: fadeOut ? 'all' : 'none',
-          transition: 'opacity 0.5s ease-out',
-          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1.25rem',
+          position: view === 'landing' ? 'relative' : 'fixed',
+          inset: 0, zIndex: 1,
+          opacity: view === 'landing' ? 1 : 0,
+          pointerEvents: view === 'landing' ? 'auto' : 'none',
+          minHeight: '100dvh', overflow: 'hidden',
+        }}>
+          <SnowScene />
+          <div style={{
+            position: 'relative', zIndex: 10, minHeight: '100dvh',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem',
+          }}>
+            <SyllabusInput
+              onParsed={handleParsed} parsedSyllabus={parsedSyllabus}
+              onGenerate={handleSubmit} depth={depth} onDepthChange={setDepth} onReset={handleReset}
+              onSubmit={handleSubmit}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* ── Layer 2: Loading screen (white + spinning paper) ── */}
+      {(view === 'loading' || (view === 'dashboard' && dashboardOpacity < 1)) && (
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 2,
+          background: '#FFFFFF',
+          opacity: loadingOpacity,
+          transition: 'opacity 0.15s ease-out',
+          display: 'flex', flexDirection: 'column',
+          alignItems: 'center', justifyContent: 'center', gap: '1.25rem',
+          pointerEvents: 'none',
         }}>
           <FileText size={44} color="#94A3B8" style={{ animation: 'spinSlow 2.5s linear infinite' }} />
           <span style={{ color: '#94A3B8', fontSize: '1rem', fontWeight: 500 }}>Building your study guide...</span>
           <span style={{ color: '#CBD5E0', fontSize: '0.8rem' }}>This may take a minute</span>
         </div>
+      )}
 
-        <SnowScene />
-        <div style={{
-          position: 'relative', zIndex: 10, minHeight: '100dvh',
-          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem',
-        }}>
-          <SyllabusInput
-            onParsed={handleParsed} parsedSyllabus={parsedSyllabus}
-            onGenerate={handleGenerate} depth={depth} onDepthChange={setDepth} onReset={handleReset}
-            onFadeStart={handleFadeStart}
-          />
-        </div>
-      </div>
-    )
-  }
+      {/* ── Layer 3: Dashboard ── */}
+      {view === 'dashboard' && (
+        <div
+          className="theme-dashboard gradient-drift"
+          style={{
+            position: 'relative', zIndex: 3,
+            minHeight: '100dvh', display: 'flex', flexDirection: 'column',
+            background: '#F0F4F8',
+            opacity: dashboardOpacity,
+            transition: 'opacity 0.5s ease-out',
+          }}
+        >
+          <div className="scroll-progress" style={{ transform: `scaleX(${scrollProgress})` }} />
 
-  // ── Loading screen — white with spinning paper ──
-  if (phase === 'loading') {
-    return (
-      <div style={{
-        minHeight: '100dvh',
-        background: '#FFFFFF',
-        display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center',
-        gap: '1.25rem',
-        animation: 'fadeIn 0.4s ease-out',
-      }}>
-        <FileText size={44} color="#94A3B8" style={{ animation: 'spinSlow 2.5s linear infinite' }} />
-        <span style={{ color: '#94A3B8', fontSize: '1rem', fontWeight: 500 }}>
-          Building your study guide...
-        </span>
-        <span style={{ color: '#CBD5E0', fontSize: '0.8rem' }}>
-          This may take a minute
-        </span>
-      </div>
-    )
-  }
-
-  // ── Dashboard ──
-  return (
-    <div
-      className="theme-dashboard gradient-drift"
-      style={{
-        minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: 'var(--bg)',
-        opacity: dashboardReady ? 1 : 0,
-        transition: 'opacity 0.6s ease-out',
-      }}
-    >
-      <div className="scroll-progress" style={{ transform: `scaleX(${scrollProgress})` }} />
-
-      {/* Sticky header with tabs */}
-      <header style={{
-        position: 'sticky', top: 0, zIndex: 100,
-        background: '#FFFFFF', borderBottom: '1px solid #E2E8F0',
-        boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
-        height: 56, display: 'flex', alignItems: 'center', padding: '0 1.5rem',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', maxWidth: 1100, margin: '0 auto', width: '100%' }}>
-          <span className="font-display" onClick={handleReset} style={{
-            fontSize: '1.2rem', fontWeight: 700, letterSpacing: '-0.03em', color: '#1A202C', cursor: 'pointer', flexShrink: 0,
+          <header style={{
+            position: 'sticky', top: 0, zIndex: 100,
+            background: '#FFFFFF', borderBottom: '1px solid #E2E8F0',
+            boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
+            height: 56, display: 'flex', alignItems: 'center', padding: '0 1.5rem',
           }}>
-            ChillSyll
-          </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', maxWidth: 1100, margin: '0 auto', width: '100%' }}>
+              <span className="font-display" onClick={handleReset} style={{
+                fontSize: '1.2rem', fontWeight: 700, letterSpacing: '-0.03em', color: '#1A202C', cursor: 'pointer', flexShrink: 0,
+              }}>
+                ChillSyll
+              </span>
+              <nav style={{ display: 'flex', gap: '0.35rem', flex: 1, justifyContent: 'center' }}>
+                {TABS.map(tab => {
+                  const isTabActive = activeTab === tab.key
+                  const Icon = tab.icon
+                  return (
+                    <button key={tab.key} onClick={() => setActiveTab(tab.key)} style={{
+                      display: 'inline-flex', alignItems: 'center', gap: 6,
+                      padding: '0.4rem 0.9rem',
+                      background: isTabActive ? '#4A7AB5' : 'transparent',
+                      color: isTabActive ? '#FFFFFF' : '#4A5568',
+                      border: 'none', borderRadius: 999,
+                      fontSize: '0.8rem', fontWeight: 500, fontFamily: 'inherit', cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                    }}
+                      onMouseEnter={e => { if (!isTabActive) e.currentTarget.style.background = '#F0F4F8' }}
+                      onMouseLeave={e => { if (!isTabActive) e.currentTarget.style.background = 'transparent' }}
+                    >
+                      <Icon size={14} />
+                      {tab.label}
+                    </button>
+                  )
+                })}
+              </nav>
+              <ProgressRing completed={completed.size} total={totalResources} />
+            </div>
+          </header>
 
-          <nav style={{ display: 'flex', gap: '0.35rem', flex: 1, justifyContent: 'center' }}>
-            {TABS.map(tab => {
-              const isTabActive = activeTab === tab.key
-              const Icon = tab.icon
-              return (
-                <button key={tab.key} onClick={() => setActiveTab(tab.key)} style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 6,
-                  padding: '0.4rem 0.9rem',
-                  background: isTabActive ? '#4A7AB5' : 'transparent',
-                  color: isTabActive ? '#FFFFFF' : '#4A5568',
-                  border: 'none', borderRadius: 999,
-                  fontSize: '0.8rem', fontWeight: 500, fontFamily: 'inherit', cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                }}
-                  onMouseEnter={e => { if (!isTabActive) e.currentTarget.style.background = '#F0F4F8' }}
-                  onMouseLeave={e => { if (!isTabActive) e.currentTarget.style.background = 'transparent' }}
-                >
-                  <Icon size={14} />
-                  {tab.label}
-                </button>
-              )
-            })}
-          </nav>
+          <main style={{ flex: 1, paddingBottom: '2rem' }}>
+            {error && (
+              <div style={{
+                padding: '0.875rem 1rem', margin: '1.5rem auto', maxWidth: 900,
+                background: '#FFFFFF', borderLeft: '3px solid #E05252', borderRadius: 8,
+                fontSize: '0.875rem', color: '#4A5568',
+              }}>
+                <strong>Error:</strong> {error}
+              </div>
+            )}
+            <div style={{ animation: 'fadeIn 0.2s ease-out' }} key={activeTab}>
+              {activeTab === 'guide' && (
+                <StudyGuide courseTitle={courseTitle} topicGuides={topicGuides} studyGuide={studyGuide}
+                  bookmarks={bookmarks} completed={completed} onToggleBookmark={toggleBookmark} onToggleComplete={toggleComplete} />
+              )}
+              {activeTab === 'bookmarks' && (
+                <BookmarksView studyGuide={studyGuide} topicGuides={topicGuides}
+                  bookmarks={bookmarks} completed={completed} onToggleBookmark={toggleBookmark} onToggleComplete={toggleComplete} />
+              )}
+              {activeTab === 'flashcards' && (
+                <FlashcardView studyGuide={studyGuide} topicGuides={topicGuides} />
+              )}
+              {activeTab === 'flowchart' && (
+                <FlowChartView studyGuide={studyGuide} topicGuides={topicGuides} completed={completed}
+                  graphData={flowchartData} setGraphData={setFlowchartData} />
+              )}
+            </div>
+          </main>
 
-          <ProgressRing completed={completed.size} total={totalResources} />
+          {studyGuide && <ChatPanel studyGuide={studyGuide} />}
         </div>
-      </header>
-
-      {/* Main content */}
-      <main style={{ flex: 1, paddingBottom: '2rem' }}>
-        {error && (
-          <div style={{
-            padding: '0.875rem 1rem', margin: '1.5rem auto', maxWidth: 900,
-            background: '#FFFFFF', borderLeft: '3px solid #E05252', borderRadius: 8,
-            fontSize: '0.875rem', color: '#4A5568',
-          }}>
-            <strong>Error:</strong> {error}
-          </div>
-        )}
-
-        <div style={{ animation: 'fadeIn 0.2s ease-out' }} key={activeTab}>
-          {activeTab === 'guide' && (
-            <StudyGuide courseTitle={courseTitle} topicGuides={topicGuides} studyGuide={studyGuide}
-              bookmarks={bookmarks} completed={completed} onToggleBookmark={toggleBookmark} onToggleComplete={toggleComplete} />
-          )}
-          {activeTab === 'bookmarks' && (
-            <BookmarksView studyGuide={studyGuide} topicGuides={topicGuides}
-              bookmarks={bookmarks} completed={completed} onToggleBookmark={toggleBookmark} onToggleComplete={toggleComplete} />
-          )}
-          {activeTab === 'flashcards' && (
-            <FlashcardView studyGuide={studyGuide} topicGuides={topicGuides} />
-          )}
-          {activeTab === 'flowchart' && (
-            <FlowChartView studyGuide={studyGuide} topicGuides={topicGuides} completed={completed}
-              graphData={flowchartData} setGraphData={setFlowchartData} />
-          )}
-        </div>
-      </main>
-
-      {studyGuide && <ChatPanel studyGuide={studyGuide} />}
+      )}
     </div>
   )
 }

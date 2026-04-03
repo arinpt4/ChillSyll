@@ -142,7 +142,7 @@ export default function FlowChartView({ studyGuide, topicGuides, completed, grap
           topics: (topicGuides || []).map(tg => ({
             name: tg.topic?.name || tg.name,
             summary: tg.summary || '',
-            week: tg.topic?.week || tg.week || '',
+            week: tg.topic?.group || tg.topic?.week || tg.week || '',
           }))
         })
       })
