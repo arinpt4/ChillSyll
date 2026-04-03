@@ -1,0 +1,55 @@
+BIO 110: Principles of Biology
+Instructor: Prof. Marcus Rivera
+Spring Semester | TTh 1:00–2:15 PM | Science Hall 301
+
+This course surveys the fundamental principles of biology from molecules to ecosystems.
+Lab section meets Fridays 2:00–4:50 PM.
+
+---
+
+Module 1 (Weeks 1–2): The Chemistry of Life
+Review of atoms, molecules, and chemical bonds. Water's properties and why life depends on them.
+Macromolecules: carbohydrates, lipids, proteins, and nucleic acids — structure and function.
+
+Module 2 (Week 3): Cell Structure and Function
+Prokaryotic vs. eukaryotic cells. Cell organelles and their roles. The cell membrane and membrane proteins.
+
+Module 3 (Week 4): Membrane Transport
+Passive transport: diffusion, osmosis, facilitated diffusion.
+Active transport: pumps, endocytosis, exocytosis.
+
+Module 4 (Weeks 5–6): Cellular Respiration
+ATP and energy currency. Glycolysis, the Krebs cycle (citric acid cycle), and oxidative phosphorylation.
+Electron transport chain and chemiosmosis.
+
+Module 5 (Week 7): Photosynthesis
+Chloroplasts and light-harvesting. Light-dependent reactions (photosystems I and II).
+Calvin cycle (light-independent reactions) and carbon fixation.
+
+Module 6 (Week 8): Cell Division — Mitosis
+The cell cycle: G1, S, G2, M phases. Stages of mitosis. Cytokinesis. Regulation and cancer.
+
+Module 7 (Week 9): Meiosis and Sexual Reproduction
+Meiosis I and II, crossing over, genetic variation. Comparison with mitosis.
+Gametogenesis: spermatogenesis and oogenesis.
+
+Module 8 (Weeks 10–11): Mendelian Genetics
+Gregor Mendel's experiments. Dominance, recessiveness, segregation, independent assortment.
+Punnett squares, genotype vs phenotype, extensions: incomplete dominance, codominance, multiple alleles.
+
+Module 9 (Week 12): Molecular Genetics — DNA and Replication
+DNA structure (double helix), nucleotides, base pairing. Semiconservative replication, DNA polymerase, proofreading.
+
+Module 10 (Week 13): Gene Expression — Transcription and Translation
+Central dogma of molecular biology. RNA types. Transcription in the nucleus.
+Translation at the ribosome, codons, tRNA, the genetic code, protein synthesis.
+
+Module 11 (Week 14): Evolution and Natural Selection
+Darwin's observations, evidence for evolution. Natural selection, adaptation, fitness.
+Types of selection: directional, stabilizing, disruptive. Speciation.
+
+Module 12 (Week 15): Ecology
+Populations, communities, and ecosystems. Food webs and trophic levels. Nutrient cycles (carbon, nitrogen).
+Biodiversity, habitat loss, climate change and biological consequences.
+
+Final Exam: Comprehensive, emphasizing Modules 6–12

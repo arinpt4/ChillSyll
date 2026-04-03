@@ -1,0 +1,57 @@
+CS 101: Introduction to Computer Science
+Instructor: Dr. Sarah Chen
+Fall Semester | MWF 10:00–10:50 AM | Room 204
+
+Course Description:
+An introduction to computational thinking and programming using Python. No prior experience required.
+
+---
+
+Week 1: What is Computer Science?
+Overview of the field, history of computing, and what computers can (and cannot) do.
+Topics: computational thinking, algorithms as ideas, famous problems.
+
+Week 2: Getting Started with Python
+Setting up your environment, first programs, print statements, variables, and basic data types.
+Key concepts: integers, floats, strings, booleans, assignment.
+
+Week 3: Control Flow — Conditionals
+Making decisions in code. if/elif/else statements, comparison operators, logical operators (and, or, not).
+
+Week 4: Control Flow — Loops
+Repetition in programs. while loops, for loops, range(), break and continue, nested loops.
+
+Week 5: Functions
+Defining and calling functions, parameters and return values, scope, docstrings, and why abstraction matters.
+
+Week 6: Strings and String Manipulation
+String indexing, slicing, common methods (split, join, strip, replace), f-strings, and string immutability.
+
+Week 7: Lists and Tuples
+Creating and modifying lists, indexing, slicing, list methods (append, pop, sort), tuples vs lists.
+
+Week 8: Dictionaries and Sets
+Key-value stores, dictionary methods, iterating over dicts, sets and set operations.
+
+Week 9: File Input/Output
+Reading and writing text files, the `with` statement, CSV files, exception handling with try/except.
+
+Week 10: Recursion
+Thinking recursively, base cases, recursive calls, classic examples: factorial, Fibonacci, binary search.
+
+Week 11: Searching and Sorting
+Linear search, binary search, selection sort, insertion sort, bubble sort. Big-O notation intro.
+
+Week 12: Object-Oriented Programming — Basics
+Classes, objects, attributes, methods, __init__, self. Building a simple class.
+
+Week 13: Object-Oriented Programming — Inheritance
+Subclasses, overriding methods, super(), polymorphism, when to use OOP.
+
+Week 14: Introduction to Data Science with Python
+NumPy arrays, pandas DataFrames, loading CSVs, basic data exploration and summary statistics.
+
+Week 15: Data Visualization
+matplotlib basics, line plots, bar charts, scatter plots, histograms. Reading and interpreting graphs.
+
+Final Exam: Comprehensive — covers all topics

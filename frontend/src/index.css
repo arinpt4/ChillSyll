@@ -1,0 +1,463 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Backgrounds — indigo-tinted neutrals, not dead grays */
+  --bg: oklch(13% 0.02 265);           /* deep navy with indigo cast */
+  --surface: oklch(19% 0.02 265);      /* card surfaces */
+  --elevated: oklch(26% 0.02 265);     /* hover / raised elements */
+
+  /* Text */
+  --heading: oklch(96% 0.01 265);      /* near-white with cool tint */
+  --body: oklch(70% 0.02 265);         /* readable body — faint blue cast */
+  --muted: oklch(48% 0.02 265);        /* secondary labels */
+
+  /* Accents — warm indigo primary, violet secondary, plus semantic */
+  --accent: oklch(68% 0.19 275);       /* vibrant indigo — CTAs, links */
+  --accent-light: oklch(78% 0.12 275); /* lighter for hover/glow */
+  --accent-secondary: oklch(65% 0.2 295); /* violet — secondary accent */
+  --cyan: oklch(82% 0.14 195);         /* bright teal — video badge, code */
+  --green: oklch(75% 0.18 165);        /* emerald — success, practice */
+  --amber: oklch(78% 0.16 75);         /* warm amber — warnings */
+  --rose: oklch(68% 0.18 15);          /* soft rose — errors, delete */
+
+  /* Badges — richer, more saturated */
+  --badge-article: oklch(72% 0.18 275);
+  --badge-article-bg: oklch(22% 0.06 275);
+  --badge-video: oklch(82% 0.14 195);
+  --badge-video-bg: oklch(20% 0.05 195);
+  --badge-practice: oklch(75% 0.18 165);
+  --badge-practice-bg: oklch(20% 0.05 165);
+  --badge-interactive: oklch(68% 0.2 295);
+  --badge-interactive-bg: oklch(20% 0.06 295);
+
+  /* Feed */
+  --feed-bg: oklch(12% 0.015 265);
+  --feed-text: oklch(70% 0.02 265);
+  --feed-border: oklch(26% 0.02 265);
+
+  /* Borders — indigo-tinted, not plain gray */
+  --border: oklch(28% 0.025 265);
+
+  /* Gradient accents for surfaces */
+  --gradient-hero: linear-gradient(135deg, oklch(25% 0.08 275) 0%, oklch(15% 0.05 290) 100%);
+  --gradient-glow: radial-gradient(ellipse at center, oklch(68% 0.19 275 / 0.1) 0%, transparent 70%);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-enter: 0.55s;
+  --duration-fast: 0.25s;
+}
+
+/* ─── Dashboard (light winter) theme ──────────────────────── */
+.theme-dashboard {
+  --bg: #F0F4F8;
+  --surface: #FFFFFF;
+  --elevated: #F7FAFC;
+
+  --heading: #1A202C;
+  --body: #4A5568;
+  --muted: #94A3B8;
+
+  --accent: #4A7AB5;
+  --accent-light: #7A9EC7;
+  --accent-secondary: #7A9EC7;
+  --accent-hover: #3B6A9E;
+  --green: #4CAF8A;
+  --cyan: #5B9BD5;
+  --rose: #E56B6F;
+
+  --badge-article: #4A7AB5;
+  --badge-article-bg: rgba(74, 122, 181, 0.15);
+  --badge-video: #3B7BBD;
+  --badge-video-bg: rgba(91, 155, 213, 0.15);
+  --badge-practice: #2E7D60;
+  --badge-practice-bg: rgba(76, 175, 138, 0.15);
+  --badge-interactive: #4A7AB5;
+  --badge-interactive-bg: rgba(122, 158, 199, 0.15);
+
+  --feed-bg: #1E293B;
+  --feed-text: #E2E8F0;
+  --feed-border: #334155;
+
+  --border: #E2E8F0;
+
+  --gradient-hero: linear-gradient(135deg, #E8EEF4 0%, #F0F4F8 50%, #E8EEF4 100%);
+  --gradient-glow: radial-gradient(ellipse at center, rgba(74, 122, 181, 0.05) 0%, transparent 70%);
+}
+
+.theme-dashboard ::selection {
+  background: #4A7AB5;
+  color: #FFFFFF;
+}
+
+.theme-dashboard ::-webkit-scrollbar-track { background: #F0F4F8; }
+.theme-dashboard ::-webkit-scrollbar-thumb { background: #CBD5E0; }
+.theme-dashboard ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+.theme-dashboard textarea,
+.theme-dashboard input[type="text"] {
+  background: #FFFFFF;
+  color: #1A202C;
+  border: 1px solid #CBD5E0;
+}
+.theme-dashboard textarea::placeholder,
+.theme-dashboard input[type="text"]::placeholder {
+  color: #94A3B8;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background-color: var(--bg);
+  color: var(--body);
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  font-family: 'Fraunces', Georgia, serif;
+  color: var(--heading);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+a:hover { text-decoration-thickness: 2px; }
+
+.font-display { font-family: 'Fraunces', Georgia, serif; }
+
+/* ─── Selection ────────────────────────────────────────────── */
+::selection {
+  background: var(--accent);
+  color: var(--heading);
+}
+
+/* ─── Scrollbar (global) ───────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--body); }
+
+.feed-scroll::-webkit-scrollbar { width: 4px; }
+.feed-scroll::-webkit-scrollbar-track { background: transparent; }
+.feed-scroll::-webkit-scrollbar-thumb { background: var(--elevated); border-radius: 2px; }
+
+/* ─── Keyframes ────────────────────────────────────────────── */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUpSmall {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes heroIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideFromLeft {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideFromRight {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spinSlow {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(90deg) scale(1.05); }
+  50% { transform: rotate(180deg) scale(1); }
+  75% { transform: rotate(270deg) scale(1.05); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translateY(-10px) translateX(0);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) translateX(var(--drift, 20px));
+    opacity: 0;
+  }
+}
+
+@keyframes cloudDrift {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(120vw);
+  }
+}
+
+@keyframes chatPopIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@keyframes typingDot {
+  0%, 100% { transform: scale(1); opacity: 0.4; }
+  50% { transform: scale(1.4); opacity: 1; }
+}
+
+/* ─── Animation Utilities ──────────────────────────────────── */
+.animate-slide-up {
+  animation: slideUp var(--duration-enter) var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.animate-slide-up-small {
+  animation: slideUpSmall 0.3s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--duration-enter) var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+
+.animate-hero {
+  animation: heroIn 0.6s ease-out both;
+}
+
+.animate-stat {
+  animation: slideUp 0.5s ease-out both;
+}
+
+.animate-from-left {
+  animation: slideFromLeft 0.3s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.animate-from-right {
+  animation: slideFromRight 0.3s var(--ease-out-expo) both;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.25s var(--ease-overshoot) both;
+}
+
+.animate-pulse-dot {
+  animation: pulseDot 1.5s ease-in-out infinite;
+}
+
+/* ─── Overdrive: @property for animatable gradient ─────────── */
+@property --grad-hue {
+  syntax: '<number>';
+  initial-value: 220;
+  inherits: false;
+}
+@property --grad-sat {
+  syntax: '<percentage>';
+  initial-value: 15%;
+  inherits: false;
+}
+
+/* ─── Overdrive: Scroll progress bar ──────────────────────── */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: var(--accent);
+  z-index: 9999;
+  transform-origin: left;
+  transition: transform 0.1s linear;
+  border-radius: 0 2px 2px 0;
+  box-shadow: 0 0 8px rgba(74, 122, 181, 0.4);
+}
+
+/* ─── Overdrive: Spring entrance ──────────────────────────── */
+@keyframes springIn {
+  0% { opacity: 0; transform: translateY(40px) scale(0.97); }
+  60% { opacity: 1; transform: translateY(-6px) scale(1.005); }
+  80% { transform: translateY(2px) scale(0.998); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes springFromLeft {
+  0% { opacity: 0; transform: translateX(-50px); }
+  60% { opacity: 1; transform: translateX(8px); }
+  80% { transform: translateX(-3px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes springFromRight {
+  0% { opacity: 0; transform: translateX(50px); }
+  60% { opacity: 1; transform: translateX(-8px); }
+  80% { transform: translateX(3px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes stripeGrow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+/* ─── Overdrive: Shimmer sweep ────────────────────────────── */
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.shimmer-pill {
+  background: linear-gradient(
+    90deg,
+    var(--elevated) 0%,
+    rgba(74, 122, 181, 0.08) 40%,
+    rgba(74, 122, 181, 0.15) 50%,
+    rgba(74, 122, 181, 0.08) 60%,
+    var(--elevated) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+/* ─── Overdrive: 3D hover tilt ────────────────────────────── */
+.tilt-card {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  transform-style: preserve-3d;
+  perspective: 800px;
+}
+
+/* ─── Overdrive: Counter animation helper ─────────────────── */
+@keyframes countPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* ─── Overdrive: Gradient background drift ────────────────── */
+.gradient-drift {
+  background: linear-gradient(
+    135deg,
+    hsl(var(--grad-hue), var(--grad-sat), 95%) 0%,
+    hsl(calc(var(--grad-hue) + 20), var(--grad-sat), 97%) 50%,
+    hsl(var(--grad-hue), var(--grad-sat), 95%) 100%
+  );
+  animation: gradientShift 12s ease-in-out infinite alternate;
+}
+
+@keyframes gradientShift {
+  0% { --grad-hue: 210; --grad-sat: 18%; }
+  50% { --grad-hue: 225; --grad-sat: 22%; }
+  100% { --grad-hue: 215; --grad-sat: 16%; }
+}
+
+/* ─── InView (scroll-triggered) — spring version ──────────── */
+.in-view-hidden {
+  opacity: 0;
+  transform: translateY(40px) scale(0.97);
+}
+.in-view-visible {
+  animation: springIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Alternating slide directions */
+.in-view-hidden-left {
+  opacity: 0;
+  transform: translateX(-50px);
+}
+.in-view-visible-left {
+  animation: springFromLeft 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.in-view-hidden-right {
+  opacity: 0;
+  transform: translateX(50px);
+}
+.in-view-visible-right {
+  animation: springFromRight 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ─── Reduced Motion ───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .in-view-hidden {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ─── Focus ────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ─── Input resets ─────────────────────────────────────────── */
+textarea, input[type="text"] {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: var(--surface);
+  color: var(--heading);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+textarea::placeholder, input[type="text"]::placeholder {
+  color: var(--muted);
+}
+
+/* ─── Button base hover ────────────────────────────────────── */
+button {
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+button:hover:not(:disabled) {
+  transform: scale(1.02);
+}
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
