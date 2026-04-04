@@ -17,7 +17,7 @@ cp .env.example .env
 ```
 
 **2. Get your API keys**
-- `ANTHROPIC_API_KEY` — from [console.anthropic.com](https://console.anthropic.com)
+- `OPENAI_API_KEY` — from [platform.openai.com](https://platform.openai.com)
 - `TAVILY_API_KEY` — from [app.tavily.com](https://app.tavily.com) (free tier available)
 
 **3. Run**
@@ -36,7 +36,7 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 |-------|-----------|
 | Frontend | React 18 + Vite + Tailwind CSS |
 | Backend | Python + FastAPI |
-| AI | Anthropic Claude (claude-sonnet-4-20250514) |
+| AI | OpenAI GPT-4o-mini |
 | Web Search | Tavily Search API |
 | PDF Parsing | PyPDF2 |
 | Streaming | Server-Sent Events (SSE) |
