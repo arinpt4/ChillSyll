@@ -8,7 +8,7 @@ from .prompts import PARSE_SYSTEM, PARSE_RETRY_PREFIX, EVALUATE_TEMPLATES
 from .search import search_topic
 
 client = AsyncOpenAI()
-MODEL = "gpt-4o"
+MODEL = "gpt-4o-mini"
 
 
 def _strip_fences(raw: str) -> str:
@@ -86,7 +86,7 @@ async def evaluate_resources(
     for attempt in range(2):
         resp = await client.chat.completions.create(
             model=MODEL,
-            max_tokens=4096,
+            max_tokens=2048,
             messages=[{"role": "user", "content": prompt}],
         )
         raw = _strip_fences(resp.choices[0].message.content.strip())
@@ -142,7 +142,7 @@ async def generate_study_guide(
     depth: str = "steady",
 ) -> StudyGuide:
     """Process all topics with a concurrency limit of 4, streaming SSE events."""
-    semaphore = asyncio.Semaphore(4)
+    semaphore = asyncio.Semaphore(8)
     topics_list = syllabus.topics
 
     async def process_with_status(topic: Topic, index: int) -> TopicGuide:

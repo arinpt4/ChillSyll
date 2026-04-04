@@ -246,7 +246,7 @@ async def _chat_stream(req: ChatRequest):
     messages.append({"role": "user", "content": req.message})
 
     stream = await openai_client.chat.completions.create(
-        model="gpt-4o",
+        model="gpt-4o-mini",
         messages=messages,
         stream=True,
     )
@@ -298,7 +298,7 @@ async def flashcards_endpoint(req: FlashcardRequest) -> dict:
     )
 
     resp = await openai_client.chat.completions.create(
-        model="gpt-4o",
+        model="gpt-4o-mini",
         max_tokens=4096,
         response_format={"type": "json_object"},
         messages=[{"role": "user", "content": prompt}],
@@ -330,7 +330,7 @@ async def quiz_endpoint(req: QuizRequest) -> dict:
     )
 
     resp = await openai_client.chat.completions.create(
-        model="gpt-4o",
+        model="gpt-4o-mini",
         max_tokens=2048,
         response_format={"type": "json_object"},
         messages=[{"role": "user", "content": prompt}],
@@ -360,7 +360,7 @@ async def flowchart_endpoint(req: FlowChartRequest) -> dict:
     )
 
     resp = await openai_client.chat.completions.create(
-        model="gpt-4o",
+        model="gpt-4o-mini",
         max_tokens=4096,
         response_format={"type": "json_object"},
         messages=[{"role": "user", "content": prompt}],
