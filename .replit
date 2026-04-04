@@ -1,4 +1,5 @@
 modules = ["python-3.11", "nodejs-20"]
+
 [[ports]]
 localPort = 5173
 externalPort = 80
@@ -6,6 +7,7 @@ externalPort = 80
 [[ports]]
 localPort = 8000
 externalPort = 8000
+exposeLocalhost = true
 
 [[ports]]
 localPort = 5000
@@ -34,22 +36,27 @@ args = "Start application"
 name = "Backend"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python -m uvicorn backend.main:app --reload --host localhost --port 8000"
-waitForPort = 8000
-
 [workflows.workflow.metadata]
 outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python -m uvicorn backend.main:app --host localhost --port 8000"
+waitForPort = 8000
 
 [[workflows.workflow]]
 name = "Start application"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd frontend && npm run dev"
-waitForPort = 5000
-
 [workflows.workflow.metadata]
 outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd frontend && ./node_modules/.bin/vite --port 5000 --host 0.0.0.0"
+waitForPort = 5000
+
+[deployment]
+deploymentTarget = "autoscale"
+run = ["gunicorn", "--bind=0.0.0.0:5000", "--reuse-port", "--worker-class=uvicorn.workers.UvicornWorker", "backend.main:app"]
+build = ["bash", "build.sh"]
