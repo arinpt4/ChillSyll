@@ -7,13 +7,14 @@ def get_client() -> TavilyClient:
 
 
 async def search_topic(topic_name: str, course_title: str) -> list[dict]:
-    """Make 2 Tavily searches for a topic and return combined results."""
+    """Make 3 Tavily searches for a topic — videos, articles, and practice."""
     client = get_client()
     results = []
 
     queries = [
-        f'"{topic_name}" {course_title} free tutorial explanation',
-        f'"{topic_name}" practice problems exercises free',
+        f'{topic_name} {course_title} tutorial video youtube Khan Academy',
+        f'{topic_name} {course_title} free explanation article tutorial',
+        f'{topic_name} practice problems exercises free',
     ]
 
     for query in queries:

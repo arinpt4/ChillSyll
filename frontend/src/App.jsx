@@ -88,6 +88,17 @@ export default function App() {
     setView('landing'); setLandingOpacity(1); setLoadingOpacity(0); setDashboardOpacity(0)
   }, [])
 
+  const handleRefreshTopic = useCallback((topicName, newTopicGuide) => {
+    setTopicGuides(prev => prev.map(tg =>
+      tg.topic?.name === topicName ? { ...tg, ...newTopicGuide } : tg
+    ))
+  }, [])
+
+  const handleRegenerateAll = useCallback(() => {
+    if (!parsedSyllabus) return
+    handleSubmit({ type: 'regenerate', syllabus: parsedSyllabus })
+  }, [parsedSyllabus])
+
   // Called instantly on button click — shows loading, then parse + generate
   const handleSubmit = useCallback(async (submission) => {
     // INSTANTLY switch to loading screen
@@ -97,25 +108,30 @@ export default function App() {
     setTopicGuides([]); setStudyGuide(null); setAgentEvents([]); setError(null)
 
     try {
-      // Step 1: Parse
-      let parseRes
-      if (submission.type === 'text') {
-        parseRes = await fetch('/api/parse', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: submission.text }),
-        })
+      // Step 1: Parse (skip if regenerating with existing syllabus)
+      let parsedData
+      if (submission.type === 'regenerate') {
+        parsedData = submission.syllabus
       } else {
-        const formData = new FormData()
-        formData.append('file', submission.file)
-        parseRes = await fetch('/api/parse', { method: 'POST', body: formData })
+        let parseRes
+        if (submission.type === 'text') {
+          parseRes = await fetch('/api/parse', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: submission.text }),
+          })
+        } else {
+          const formData = new FormData()
+          formData.append('file', submission.file)
+          parseRes = await fetch('/api/parse', { method: 'POST', body: formData })
+        }
+        if (!parseRes.ok) {
+          const err = await parseRes.json().catch(() => ({}))
+          throw new Error(err.detail || `Parse failed (${parseRes.status})`)
+        }
+        parsedData = await parseRes.json()
+        setParsedSyllabus(parsedData)
       }
-      if (!parseRes.ok) {
-        const err = await parseRes.json().catch(() => ({}))
-        throw new Error(err.detail || `Parse failed (${parseRes.status})`)
-      }
-      const parsedData = await parseRes.json()
-      setParsedSyllabus(parsedData)
 
       if (!parsedData.topics || parsedData.topics.length === 0) {
         throw new Error('No topics found in the syllabus.')
@@ -304,7 +320,8 @@ export default function App() {
             <div style={{ animation: 'fadeIn 0.2s ease-out' }} key={activeTab}>
               {activeTab === 'guide' && (
                 <StudyGuide courseTitle={courseTitle} topicGuides={topicGuides} studyGuide={studyGuide}
-                  bookmarks={bookmarks} completed={completed} onToggleBookmark={toggleBookmark} onToggleComplete={toggleComplete} />
+                  bookmarks={bookmarks} completed={completed} onToggleBookmark={toggleBookmark} onToggleComplete={toggleComplete}
+                  onRefreshTopic={handleRefreshTopic} onRegenerateAll={handleRegenerateAll} depth={depth} />
               )}
               {activeTab === 'bookmarks' && (
                 <BookmarksView studyGuide={studyGuide} topicGuides={topicGuides}

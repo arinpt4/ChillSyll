@@ -279,6 +279,41 @@ async def chat_endpoint(req: ChatRequest) -> StreamingResponse:
 
 
 # ---------------------------------------------------------------------------
+# Refresh single topic
+# ---------------------------------------------------------------------------
+
+
+class RefreshTopicRequest(BaseModel):
+    course_title: str
+    topic: dict
+    depth: str = "steady"
+
+
+@app.post("/api/refresh-topic")
+async def refresh_topic_endpoint(req: RefreshTopicRequest) -> dict:
+    from .agent import evaluate_resources
+    from .search import search_topic
+    from .models import Topic
+
+    topic = Topic(name=req.topic.get("name", ""), week=req.topic.get("week"), group=req.topic.get("group"))
+
+    search_results = await search_topic(topic.name, req.course_title)
+    resources, summary, connections, key_concepts = await evaluate_resources(
+        topic, req.course_title, search_results, depth=req.depth
+    )
+
+    return {
+        "topic_guide": {
+            "topic": topic.model_dump(),
+            "resources": [r.model_dump() for r in resources],
+            "summary": summary,
+            "connections": connections,
+            "key_concepts": key_concepts,
+        }
+    }
+
+
+# ---------------------------------------------------------------------------
 # Flashcards
 # ---------------------------------------------------------------------------
 

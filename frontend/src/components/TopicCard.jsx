@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Clock, ExternalLink, Bookmark, CheckCircle, HelpCircle } from 'lucide-react'
+import { Clock, ExternalLink, Bookmark, CheckCircle, HelpCircle, RefreshCw } from 'lucide-react'
 import QuizPanel from './QuizPanel.jsx'
 
 const TYPE_META = {
@@ -108,12 +108,36 @@ function ResourceCard({ resource, index, bookmarks, completed, onToggleBookmark,
   )
 }
 
-export default function TopicCard({ topicGuide, index, bookmarks, completed, onToggleBookmark, onToggleComplete, courseTitle }) {
+export default function TopicCard({ topicGuide, index, bookmarks, completed, onToggleBookmark, onToggleComplete, courseTitle, onRefreshTopic, depth }) {
   const { topic, resources = [], summary, key_concepts, connections } = topicGuide
   const weekLabel = topic?.group || topic?.week || null
   const topicName = topic?.name || (typeof topic === 'string' ? topic : 'Untitled Topic')
   const accentColor = index % 2 === 0 ? 'var(--accent)' : 'var(--accent-light)'
   const [showQuiz, setShowQuiz] = useState(false)
+  const [isRefreshing, setIsRefreshing] = useState(false)
+
+  const handleRefresh = async () => {
+    if (isRefreshing) return
+    setIsRefreshing(true)
+    try {
+      const res = await fetch('/api/refresh-topic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          course_title: courseTitle || '',
+          topic: { name: topic?.name, week: topic?.week, group: topic?.group },
+          depth: depth || 'steady',
+        }),
+      })
+      if (!res.ok) throw new Error('Refresh failed')
+      const data = await res.json()
+      onRefreshTopic?.(topic?.name, data.topic_guide)
+    } catch (err) {
+      console.error('Refresh failed:', err)
+    } finally {
+      setIsRefreshing(false)
+    }
+  }
 
   return (
     <section
@@ -132,8 +156,23 @@ export default function TopicCard({ topicGuide, index, bookmarks, completed, onT
         borderRadius: '3px 0 0 3px',
       }} />
 
+      {/* Refresh button — top right */}
+      <button onClick={handleRefresh} disabled={isRefreshing} title="Refresh resources" style={{
+        position: 'absolute', top: 16, right: 16, zIndex: 2,
+        background: 'none', border: '1px solid var(--border)', borderRadius: 8,
+        padding: 6, cursor: isRefreshing ? 'not-allowed' : 'pointer',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        transition: 'border-color 0.15s, color 0.15s',
+        color: 'var(--muted)',
+      }}
+        onMouseEnter={e => { if (!isRefreshing) { e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.color = 'var(--accent)' } }}
+        onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--muted)' }}
+      >
+        <RefreshCw size={14} style={isRefreshing ? { animation: 'spin 1s linear infinite' } : {}} />
+      </button>
+
       {/* Header */}
-      <div style={{ marginBottom: 16 }}>
+      <div style={{ marginBottom: 16, paddingRight: 40 }}>
         {weekLabel && (
           <span style={{
             display: 'inline-block', background: 'rgba(74, 122, 181, 0.12)', color: 'var(--accent)',

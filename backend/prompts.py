@@ -93,9 +93,10 @@ The returned object must match this schema:
 
 Curation rules:
 1. Return EXACTLY 1 resource — the single most helpful one for quickly grasping the topic.
-2. PREFER short videos (under 10 minutes) from educators like 3Blue1Brown, StatQuest,
-   Computerphile, Khan Academy. If no short video exists, pick the shortest high-quality
-   resource available.
+2. STRONGLY PREFER a video over an article. Pick a short video (under 10 minutes) from
+   YouTube educators like 3Blue1Brown, StatQuest, Computerphile, Professor Leonard, Organic
+   Chemistry Tutor, or Khan Academy. Only fall back to an article if there are genuinely
+   zero video results.
 3. ONLY include resources that are genuinely free and publicly accessible without a login
    or paywall. Reject anything from Chegg, Course Hero, Scribd, or similar gated sites.
 4. TYPE classification guide:
@@ -145,24 +146,30 @@ The returned object must match this schema:
 Curation rules:
 1. QUALITY OVER QUANTITY. Return 2-5 resources maximum. It is better to return 2 excellent
    resources than 5 mediocre ones.
-2. ONLY include resources that are genuinely free and publicly accessible without a login
+2. VARIETY IS MANDATORY. You MUST include at least one video AND at least one non-article
+   resource (practice or interactive) per topic. Do NOT return all articles. If the search
+   results contain YouTube links, Khan Academy, Coursera, or any video content, you MUST
+   include at least one. If you truly cannot find any video in the results, explicitly note
+   that in the summary — but do not just return 3 articles as the final answer.
+3. ONLY include resources that are genuinely free and publicly accessible without a login
    or paywall. Reject anything from Chegg, Course Hero, Scribd, or similar gated sites.
-3. PREFER authoritative educational sources: university course pages, Khan Academy,
-   MIT OpenCourseWare, Paul's Online Math Notes, Wikipedia (as a supplement), YouTube
-   channels from educators (3Blue1Brown, StatQuest, Computerphile, etc.), official
-   documentation, and reputable textbook authors' sites.
-4. TYPE classification guide:
-   - "video": YouTube, lecture recordings, screencasts
+4. PREFER these sources for videos: YouTube educators (3Blue1Brown, StatQuest,
+   Computerphile, Professor Leonard, Organic Chemistry Tutor), Khan Academy, Coursera
+   (free content), MIT OpenCourseWare lectures. For articles: university pages, Wikipedia,
+   Paul's Online Math Notes, official docs. For practice: textbook problem sets, coding
+   challenges, worksheet PDFs from .edu sites.
+5. TYPE classification guide:
+   - "video": YouTube, lecture recordings, screencasts, Khan Academy videos
    - "article": written explanations, blog posts, textbook sections, Wikipedia
    - "practice": problem sets, exercises, drill questions, coding challenges
    - "interactive": visualizations, simulators, Jupyter notebooks, coding sandboxes
-5. AVOID duplicates — do not include two resources from the same URL or that cover
+6. AVOID duplicates — do not include two resources from the same URL or that cover
    identical ground.
-6. If a result's URL is clearly broken, a redirect, or a login page, exclude it.
-7. The "why_useful" field must be specific to "{topic_name}". Never write generic phrases
+7. If a result's URL is clearly broken, a redirect, or a login page, exclude it.
+8. The "why_useful" field must be specific to "{topic_name}". Never write generic phrases
    like "this is a good resource" or "covers the topic well." Instead, mention what
    specific aspect of the topic it addresses and why that helps a student.
-8. If none of the search results are good quality for this topic, return:
+9. If none of the search results are good quality for this topic, return:
    {{"summary": "", "resources": [], "key_concepts": null, "connections": null}}
 
 Search results to evaluate:
@@ -207,16 +214,16 @@ The returned object must match this schema:
 }}
 
 Curation rules:
-1. Return 3-4 resources. At LEAST one must be of type "practice" (problem sets, exercises,
-   coding challenges). Include a mix of types for well-rounded learning.
+1. Return 3-4 resources. VARIETY IS MANDATORY: include at least one "video", at least one
+   "practice", and at least one other type. Do NOT return all articles.
 2. ONLY include resources that are genuinely free and publicly accessible without a login
    or paywall. Reject anything from Chegg, Course Hero, Scribd, or similar gated sites.
-3. PREFER authoritative educational sources: university course pages, Khan Academy,
-   MIT OpenCourseWare, Paul's Online Math Notes, Wikipedia (as a supplement), YouTube
-   channels from educators (3Blue1Brown, StatQuest, Computerphile, etc.), official
-   documentation, and reputable textbook authors' sites.
+3. PREFER these sources for videos: YouTube educators (3Blue1Brown, StatQuest,
+   Computerphile, Professor Leonard, Organic Chemistry Tutor), Khan Academy, Coursera
+   (free content), MIT OpenCourseWare lectures. For practice: textbook problem sets,
+   coding challenges, worksheet PDFs from .edu sites.
 4. TYPE classification guide:
-   - "video": YouTube, lecture recordings, screencasts
+   - "video": YouTube, lecture recordings, screencasts, Khan Academy videos
    - "article": written explanations, blog posts, textbook sections, Wikipedia
    - "practice": problem sets, exercises, drill questions, coding challenges
    - "interactive": visualizations, simulators, Jupyter notebooks, coding sandboxes

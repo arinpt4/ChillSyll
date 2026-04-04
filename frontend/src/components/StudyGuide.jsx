@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { BookOpen, Clock, Layers } from 'lucide-react'
+import { BookOpen, Clock, Layers, RefreshCw } from 'lucide-react'
 import TopicCard from './TopicCard.jsx'
 
 /* ── useInView ────────────────────────────────────────────── */
@@ -96,7 +96,7 @@ function StatCard({ icon: Icon, value, label, delay, isFloat }) {
 }
 
 /* ── Main Component ───────────────────────────────────────── */
-export default function StudyGuide({ courseTitle, topicGuides, studyGuide, bookmarks, completed, onToggleBookmark, onToggleComplete }) {
+export default function StudyGuide({ courseTitle, topicGuides, studyGuide, bookmarks, completed, onToggleBookmark, onToggleComplete, onRefreshTopic, onRegenerateAll, depth }) {
   const totalResources = topicGuides.reduce((sum, tg) => sum + (tg.resources?.length || 0), 0)
   const totalMinutes = topicGuides.reduce((sum, tg) =>
     sum + (tg.resources || []).reduce((s, r) => s + (r.est_minutes || 0), 0), 0)
@@ -189,8 +189,26 @@ export default function StudyGuide({ courseTitle, topicGuides, studyGuide, bookm
         </div>
       )}
 
+      {/* Regenerate All button */}
+      {studyGuide && onRegenerateAll && (
+        <div style={{ textAlign: 'center', marginTop: 24 }}>
+          <button onClick={onRegenerateAll} style={{
+            display: 'inline-flex', alignItems: 'center', gap: 6,
+            background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 10,
+            padding: '8px 18px', fontSize: '0.82rem', fontWeight: 500, color: '#4A5568',
+            cursor: 'pointer', boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
+            transition: 'all 0.15s',
+          }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = '#4A7AB5'; e.currentTarget.style.color = '#4A7AB5' }}
+            onMouseLeave={e => { e.currentTarget.style.borderColor = '#E2E8F0'; e.currentTarget.style.color = '#4A5568' }}
+          >
+            <RefreshCw size={14} /> Regenerate All
+          </button>
+        </div>
+      )}
+
       {/* Topic List */}
-      <div style={{ marginTop: 40, display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 900, margin: '40px auto 0', padding: '0 2rem' }}>
+      <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 900, margin: '24px auto 0', padding: '0 2rem' }}>
         {topicGuides.length === 0 ? (
           <div style={{ paddingTop: '1rem', color: 'var(--muted)', fontSize: '0.9rem', fontStyle: 'italic' }}>
             The agent is working...
@@ -198,7 +216,7 @@ export default function StudyGuide({ courseTitle, topicGuides, studyGuide, bookm
         ) : (
           topicGuides.map((tg, i) => (
             <InViewWrapper key={`${tg.topic?.name || tg.topic}-${i}`} index={i}>
-              <TopicCard topicGuide={tg} index={i} bookmarks={bookmarks} completed={completed} onToggleBookmark={onToggleBookmark} onToggleComplete={onToggleComplete} courseTitle={courseTitle} />
+              <TopicCard topicGuide={tg} index={i} bookmarks={bookmarks} completed={completed} onToggleBookmark={onToggleBookmark} onToggleComplete={onToggleComplete} courseTitle={courseTitle} onRefreshTopic={onRefreshTopic} depth={depth} />
             </InViewWrapper>
           ))
         )}
